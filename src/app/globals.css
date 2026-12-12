@@ -1,0 +1,221 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-ai: var(--ai);
+  --color-ai-foreground: var(--ai-foreground);
+  --color-electric: var(--electric);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* Light theme — Warm White surfaces, Coral Orange primary, Lime success */
+  --background: #f5f5f4;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  /* Coral deepened slightly on light surfaces for 3:1+ graphic contrast */
+  --primary: #f0632c;
+  --primary-foreground: #171717;
+  --secondary: #e7e5e4;
+  --secondary-foreground: #171717;
+  --muted: #e7e5e4;
+  --muted-foreground: #57534e;
+  --accent: #eceae7;
+  --accent-foreground: #171717;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --success: #4d7c0f;
+  --success-foreground: #f5f5f4;
+  --warning: #d9542b;
+  --warning-foreground: #f5f5f4;
+  --ai: #4d7c0f;
+  --ai-foreground: #f5f5f4;
+  --electric: #f0632c;
+  --border: #e2e0dd;
+  --input: #e2e0dd;
+  --ring: #f0632c;
+  --chart-1: #84cc16;
+  --chart-2: #78716c;
+  --chart-3: #65a30d;
+  --chart-4: #a8a29e;
+  --chart-5: #e4572e;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #f0632c;
+  --sidebar-primary-foreground: #171717;
+  --sidebar-accent: #e7e5e4;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e2e0dd;
+  --sidebar-ring: #f0632c;
+}
+
+.dark {
+  /* Graphite dark theme — default. Coral Orange primary, Lime success, Warm White text. */
+  --background: #171717;
+  --foreground: #f5f5f4;
+  --card: #1f1f1f;
+  --card-foreground: #f5f5f4;
+  --popover: #1f1f1f;
+  --popover-foreground: #f5f5f4;
+  --primary: #ff7849;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #f5f5f4;
+  --muted: #242424;
+  --muted-foreground: #a8a29e;
+  --accent: #2b2b2b;
+  --accent-foreground: #f5f5f4;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --success: #a3e635;
+  --success-foreground: #171717;
+  --warning: #ff7849;
+  --warning-foreground: #171717;
+  --ai: #a3e635;
+  --ai-foreground: #171717;
+  --electric: #ff7849;
+  --border: rgba(245, 245, 244, 0.12);
+  --input: rgba(245, 245, 244, 0.16);
+  --ring: #ff7849;
+  --chart-1: #84cc16;
+  --chart-2: #a8a29e;
+  --chart-3: #a3e635;
+  --chart-4: #d6d3d1;
+  --chart-5: #ff7849;
+  --sidebar: #1b1b1b;
+  --sidebar-foreground: #f5f5f4;
+  --sidebar-primary: #ff7849;
+  --sidebar-primary-foreground: #171717;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #f5f5f4;
+  --sidebar-border: rgba(245, 245, 244, 0.08);
+  --sidebar-ring: #ff7849;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: rgba(255, 120, 73, 0.32);
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  /* Custom scrollbars for long lists */
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .scrollbar-thin {
+    --scrollbar-thumb: rgba(87, 83, 78, 0.4);
+  }
+  .dark .scrollbar-thin {
+    --scrollbar-thumb: rgba(168, 162, 158, 0.24);
+  }
+  /* Subtle grid backdrop for hero sections */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(23, 23, 23, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 23, 23, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .dark .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(245, 245, 244, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(245, 245, 244, 0.05) 1px, transparent 1px);
+  }
+  .bg-grid-fade {
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 40%, transparent 100%);
+  }
+  .glow-primary {
+    box-shadow: 0 0 40px -8px rgba(255, 120, 73, 0.4);
+  }
+}
+
+/* Recharts responsive containers can overflow narrow viewports when measured
+   during hidden/animated states. Hard-cap them so charts never cause
+   horizontal scrolling on mobile. */
+.recharts-responsive-container,
+.recharts-wrapper {
+  max-width: 100%;
+}
+.recharts-surface {
+  max-width: 100%;
+}

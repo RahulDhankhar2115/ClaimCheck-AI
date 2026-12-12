@@ -1,0 +1,215 @@
+// ClaimCheck AI — database schema (SQLite via Prisma, PostgreSQL-migration ready)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Account owner. Passwords are scrypt-hashed (never stored in plaintext);
+// sessions are opaque 256-bit tokens, only their SHA-256 hash is persisted.
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String?
+  passwordHash   String
+  role           String    @default("owner") // owner (single-account local deployment)
+  failedAttempts Int       @default(0) // consecutive failed logins
+  lockedUntil    DateTime? // temporary account lockout timestamp
+  lastLoginAt    DateTime?
+  settings       Json? // { theme, notifications, aiConsent, warrantyDefaults, ... }
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  sessions Session[]
+  products      Product[]
+  invoices      Invoice[]
+  warranties     WarrantyRecord[]
+  verifications VerificationRecord[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
+// Server-side session store. The cookie holds the raw token; this row holds
+// only its SHA-256 digest so a database leak cannot be replayed as a login.
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([userId])
+}
+
+// Security activity trail: sign-ins, failures, lockouts, password changes...
+model SecurityEvent {
+  id        String   @id @default(cuid())
+  type      String // login.success | login.failed | login.locked | logout | register | password.changed | session.revoked | rate.limited
+  email     String?
+  ip        String?
+  userAgent String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([createdAt])
+}
+
+model Product {
+  id             String    @id @default(cuid())
+  // Owning account — every record is private to one user (multi-tenant).
+  userId         String?
+  user           User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  brand          String
+  category       String    @default("other") // full list: CATEGORY_META in src/lib/types.ts (electronics, vehicles, jewellery, ...)
+  modelNumber    String?
+  serialNumber    String?
+  description    String?
+  warrantyMonths Int       @default(12)
+  warrantyType   String    @default("standard") // standard | extended
+  purchaseDate   DateTime?
+  productImage   String? // stored file name inside uploads/ (served via /api/documents)
+  // Category-specific identifiers (nullable; only used by matching categories)
+  registrationNumber String? // vehicles: RC registration plate (e.g. MH12AB1234)
+  engineNumber       String? // vehicles: engine number
+  purity             String? // jewellery: karat / fineness (e.g. 22K / 916)
+  weightGrams        Float?   // jewellery: gross weight in grams
+  isDemo         Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId])
+
+  invoices      Invoice[]
+  warranties    WarrantyRecord[]
+  verifications VerificationRecord[]
+}
+
+model Invoice {
+  id             String   @id @default(cuid())
+  // Owning account — the uploader who created this invoice record.
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoiceNumber  String?
+  purchaseDate   DateTime?
+  sellerName     String?
+  customerName   String?
+  productName    String?
+  brand          String?
+  modelNumber    String?
+  serialNumber   String?
+  price          Float?
+  taxAmount      Float?
+  total          Float?
+  // Multi-retailer intelligence (detected at upload, user-invisible)
+  retailer       String? // detected retailer id from the registry (amazon, flipkart, zepto, ...)
+  retailerConfidence Float? // detection confidence 0..1
+  orderId        String? // platform order id (e.g. Amazon 402-1234567-1234567)
+  gstin          String? // seller GSTIN printed on the invoice
+  // Category-specific identifiers extracted from the document (nullable)
+  registrationNumber String? // vehicles: RC registration plate
+  engineNumber       String? // vehicles: engine number
+  purity             String? // jewellery: karat / fineness
+  weightGrams        Float?   // jewellery: gross weight in grams
+  ocrConfidence  Float?
+  extractionMode String   @default("local") // local | ai-assisted | manual
+  rawText        String? // first 4000 chars of extracted text
+  filePath       String // stored file name inside uploads/
+  fileName       String // original user file name
+  fileType       String // pdf | jpg | png
+  fileSize       Int
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  isDemo         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([userId])
+
+  verifications VerificationRecord[]
+}
+
+model WarrantyRecord {
+  id            String   @id @default(cuid())
+  // Owning account — inherits from product but stored explicitly for fast scoping.
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  startDate     DateTime
+  endDate       DateTime
+  durationMonths Int
+  warrantyType  String   @default("standard") // standard | extended
+  status        String   @default("active") // active | expired | upcoming (denormalized at write time)
+  isDemo        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model VerificationRecord {
+  id                  String   @id @default(cuid())
+  // Owning account — verification reports are private per user.
+  userId              String?
+  user                User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  overallStatus       String // verified | flagged | manual_review
+  warrantyEligibility String   @default("pending") // eligible | not_eligible | pending
+  warrantyStatus      String   @default("unknown") // active | expired | not_started | unknown
+  warrantyExpiry      DateTime?
+  daysRemaining       Int?
+  ocrConfidence       Float?
+  matchedCount        Int      @default(0)
+  mismatchedCount     Int      @default(0)
+  missingCount        Int      @default(0)
+  warningCount        Int      @default(0)
+  checks              Json // CheckResult[] — explainable verification results
+  recommendedAction   String?
+  invoiceSnapshot     Json? // invoice fields at verification time
+  productSnapshot     Json? // product fields at verification time
+  invoiceId           String?
+  invoice             Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  productId           String?
+  product             Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  isDemo              Boolean  @default(false)
+  createdAt           DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  // Owning account — the inbox is private per user.
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("info") // info | warning | success | error
+  category  String   @default("system") // system | warranty | verification
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  // Owning account, when the action is tied to a logged-in user.
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String // e.g. invoice.upload, verification.create, document.delete
+  entity    String // Invoice | Product | VerificationRecord | ...
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
